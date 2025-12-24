@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YTD Learning | Elektrik Dağıtım DSS</title>
+  <style>
+    :root{
+      --bg1:#071524; --bg2:#0b1f35;
+      --card:rgba(255,255,255,.06);
+      --stroke:rgba(255,255,255,.12);
+      --text:#eaf2ff; --muted:rgba(234,242,255,.72);
+      --gold:#ffb100; --blue:#2aa3ff;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --good:#28d17c; --mid:#ffb100; --bad:#ff4d6d;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 18% 18%, rgba(42,163,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,177,0,.14), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:26px 18px 50px}
+    .topbar{
+  min-height:96px;
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      padding:14px 16px;border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border-radius:18px; box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:260px}
+    .logo{
+  width:88px;
+  height:88px;
+  display:block;
+  z-index:10;
+      width:72px;height:72px;border-radius:10px;background:rgba(255,255,255,.10);
+      display:grid;place-items:center;overflow:hidden;border:1px solid var(--stroke);
+    }
+    .logo img{width:100%;height:100%;object-fit:cover}
+    .brand h1{font-size:15px;margin:0}
+    .brand .sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+    .pill{
+      font-size:12px;padding:7px 10px;border-radius:999px;border:1px solid var(--stroke);
+      background:rgba(0,0,0,.15); color:var(--muted)
+    }
+    .btn{
+      appearance:none;border:1px solid var(--stroke); color:var(--text);
+      background:rgba(255,255,255,.08); padding:8px 12px;border-radius:12px;
+      cursor:pointer; box-shadow:0 8px 18px rgba(0,0,0,.20);
+      font-weight:800; font-size:12px;
+    }
+    .btn.primary{border-color:rgba(255,177,0,.35); background:rgba(255,177,0,.18)}
+    .btn.tab.active{border-color:rgba(42,163,255,.45); background:rgba(42,163,255,.14)}
+
+    .grid{margin-top:16px;display:grid;grid-template-columns: 320px 1fr;gap:16px}
+    .side, .panel{
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius:18px; box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .side{padding:14px}
+    .panel{padding:16px}
+    .panel h2{margin:0 0 6px 0;font-size:16px}
+    .hint{margin:0 0 12px 0;color:var(--muted);font-size:12px}
+
+    .statCard{padding:12px;border-radius:16px;border:1px solid var(--stroke);background:rgba(0,0,0,.14)}
+    .statLabel{font-size:12px;color:var(--muted)}
+    .statValue{font-size:28px;font-weight:1000;margin-top:6px;letter-spacing:.3px}
+    .mini{font-size:12px;color:var(--muted);line-height:1.35;margin-top:10px}
+
+    .box{border:1px solid var(--stroke);border-radius:16px;background:rgba(0,0,0,.14);padding:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+    .optPills{display:flex;gap:8px;flex-wrap:wrap}
+    .selPill{
+      user-select:none;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.16);
+      color:var(--muted);
+      padding:8px 10px;border-radius:999px;
+      font-weight:900;font-size:12px;
+      cursor:pointer;
+    }
+    .selPill.active{border-color:rgba(255,177,0,.45);background:rgba(255,177,0,.18);color:var(--text)}
+
+    .tableWrap{border:1px solid var(--stroke);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.14)}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    thead th{
+      position:sticky; top:0; z-index:2;
+      background:linear-gradient(180deg, rgba(15,35,58,.92), rgba(12,28,48,.78));
+      backdrop-filter: blur(8px);
+      color:rgba(234,242,255,.85);
+      font-size:11px;
+      letter-spacing:.2px;
+    }
+    th,td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;white-space:nowrap}
+    tbody tr:nth-child(odd){background:rgba(255,255,255,.02)}
+    tbody tr:hover{background:rgba(42,163,255,.06)}
+
+    .tag{
+      display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+      font-weight:1000;font-size:11px;color:var(--muted)
+    }
+    .tag.bad{color:#ffd1d9;border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.10)}
+    .tag.neutral{color:#dfe9ff;border-color:rgba(223,233,255,.18);background:rgba(223,233,255,.06)}
+
+    .link{color:#bfe6ff;text-decoration:underline;cursor:pointer;font-weight:900}
+
+    .filters{display:grid;grid-template-columns: 1.2fr 1fr 1fr 1fr;gap:10px}
+    .field{border:1px solid var(--stroke);border-radius:14px;padding:10px;background:rgba(0,0,0,.12)}
+    .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+    .field input,.field select{width:100%;border:none;outline:none;background:transparent;color:var(--text);font-weight:900;font-size:13px}
+
+    .sortRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .sortBtn{border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.16);padding:8px 10px;border-radius:12px;color:var(--text);font-weight:900;font-size:12px;cursor:pointer}
+    .sortBtn.active{border-color:rgba(42,163,255,.45);background:rgba(42,163,255,.14)}
+
+    .hidden{display:none !important}
+
+    .hiBarOuter{
+      height:14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
+      background:linear-gradient(90deg, rgba(40,209,124,.95), rgba(255,177,0,.95), rgba(255,77,109,.95));
+      position:relative;overflow:hidden
+    }
+    .hiBarInner{
+      height:100%;
+      background:rgba(0,0,0,.55); /* kalan kısmı karartacağız */
+      position:absolute;right:0;top:0;bottom:0;
+    }
+    .kv{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px;margin-top:8px}
+    .kv div{color:var(--muted)}
+    .kv b{color:var(--text)}
+
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .filters{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"><img src="/static/logo.png" alt="YTD" onerror="this.style.display='none'"></div>
+        <div>
+          <h1>YTD Learning | Elektrik Dağıtım Şebekesi DSS</h1>
+          <div class="sub">AHP tabanlı çok kriterli karar modeli kullanılarak, bütçe ve varlık adedi kısıtları altında elektrik dağıtım şebekesi varlıkları için optimizasyon yapan karar destek sistemi.</div>
+        </div>
+              </div>
+      <div class="nav">
+        <span class="pill" id="pillTotal">Toplam Varlık: —</span>
+        <button class="btn tab active" data-view="dashboard">Genel Bakış</button>
+        <button class="btn tab" data-view="list">Varlık Listesi</button>
+        <button class="btn tab" data-view="profile">Varlık Profili</button>
+        <button class="btn" id="btnReload">Veriyi Yenile</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="side">
+        <div class="statCard">
+          <div class="statLabel">Toplam Varlık</div>
+          <div class="statValue" id="totalStat">—</div>
+        </div>
+        <div class="mini">
+          Genel Bakış ekranı, tanımlı senaryolar altında yapılan optimizasyon çalışmalarının çalıştırıldığı ve sonuçlarının karşılaştırmalı olarak izlendiği ana karar ekranıdır.
+        </div>
+              </div>
+
+      <!-- DASHBOARD -->
+      <div class="panel" id="view-dashboard">
+        <h2>Genel Bakış</h2>
+        <p class="hint">Bu ekranda varlık listesi gösterilmez; karar süreci optimizasyon sonuçları üzerinden yürütülür.</p>
+
+        <div class="box">
+          <div style="font-weight:1000;margin-bottom:8px">Optimizasyon Paneli</div>
+          <div class="row" style="justify-content:space-between;align-items:flex-start">
+            <div style="flex:1;min-width:260px">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Bütçe (birim)</div>
+              <div class="optPills" id="budgetPills"></div>
+            </div>
+            <div style="flex:1;min-width:260px">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Seçilecek Şebeke Unsuru Sayısı</div>
+              <div class="optPills" id="countPills"></div>
+            </div>
+          </div>
+          <div style="height:10px"></div>
+          <button class="btn primary" style="width:100%" id="btnRun">Tüm Seçili Senaryoları Çalıştır</button>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="box">
+          <div style="font-weight:1000;margin-bottom:8px">Optimizasyon Sonuçları</div>
+          <div id="results"></div>
+        </div>
+              </div>
+
+      <!-- LIST -->
+      <div class="panel hidden" id="view-list">
+        <h2>Varlık Listesi</h2>
+        <p class="hint">Varlık Listesi ekranı, şebeke unsurlarının keşfi ve manuel analiz yapılabilmesi amacıyla tasarlanmıştır.</p>
+
+        <div class="filters">
+          <div class="field">
+            <label>Arama (ID / Şebeke Unsuru / Karar)</label>
+            <input id="fQuery" placeholder="örn: 155, kablo, yatırım..." />
+          </div>
+          <div class="field">
+            <label>Grup</label>
+            <select id="fGroup"><option value="">Tümü</option></select>
+          </div>
+          <div class="field">
+            <label>Karar</label>
+            <select id="fDecision">
+              <option value="">Tümü</option>
+              <option value="Bakım">Bakım</option>
+              <option value="Yatırım">Yatırım</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Kritik</label>
+            <select id="fCritical">
+              <option value="">Tümü</option>
+              <option value="1">Kritik</option>
+              <option value="0">Kritik Değil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sortRow">
+          <div style="color:var(--muted);font-size:12px;font-weight:900">Sıralama:</div>
+          <select class="field" id="sortField" style="padding:0 10px">
+            <option value="id">ID</option>
+            <option value="maliyet">Maliyet</option>
+            <option value="hi">HI</option>
+          </select>
+          <button class="sortBtn active" id="sortDesc">Büyükten küçüğe</button>
+          <button class="sortBtn" id="sortAsc">Küçükten büyüğe</button>
+          <div style="margin-left:auto;color:var(--muted);font-size:12px" id="listCount">—</div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Şebeke Unsuru</th>
+                <th>Karar</th>
+                <th>Grup</th>
+                <th>Maliyet</th>
+                <th>HI</th>
+                <th>Kritik</th>
+                <th>Detay</th>
+              </tr>
+            </thead>
+            <tbody id="listBody"></tbody>
+          
+    </table>
+    <div id="pagination" style="
+        margin-top:16px;
+        display:flex;
+        gap:6px;
+        flex-wrap:wrap;
+        justify-content:center;">
+    </div>
+
+        </div>
+              </div>
+
+      <!-- PROFILE -->
+      <div class="panel hidden" id="view-profile">
+        <h2>Varlık Profili</h2>
+        <p class="hint">Genişletilmiş metrikler (SAIDI/SAIFI dahil) + HI skor çubuğu.</p>
+
+        <div class="box" id="profileBox">
+          <div style="color:var(--muted)">Listeden veya optimizasyon çıktısından “Detay” seç.</div>
+        </div>
+              </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------
+    // Global state
+    // ------------------------------
+    let ASSETS = [];
+    let HI_MIN = 0;
+    let HI_MAX = 1;
+    let selectedAsset = null;
+    // Son optimizasyon koşusundan (Genel Bakış sonuçları) varlık bazlı AHP/Skor bilgisini tutar.
+    // Böylece Detay sayfasında AHP başlığı boş kalmaz.
+    let AHP_BY_ID = new Map();
+
+    const BUDGETS = [60,70,80,90,100];
+    const COUNTS = [10,20];
+
+    // ------------------------------
+    // Helpers
+    // ------------------------------
+    const qs = (s) => document.querySelector(s);
+    const qsa = (s) => Array.from(document.querySelectorAll(s));
+    const esc = (s) => (s??'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    function setView(name){
+      qsa('.btn.tab').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
+      qs('#view-dashboard').classList.toggle('hidden', name!=='dashboard');
+      qs('#view-list').classList.toggle('hidden', name!=='list');
+      qs('#view-profile').classList.toggle('hidden', name!=='profile');
+    }
+
+    function isTruthyCrit(x){
+      // Boolean("0") => true hatasını engelle: her yerde güvenli kritik dönüşümü
+      if(x === true) return true;
+      if(x === false) return false;
+      if(typeof x === 'number') return x !== 0;
+      const s = (x??'').toString().trim().toLowerCase();
+      return ['1','true','evet','kritik','k','yes','var'].includes(s);
+    }
+
+    function criticalBadge(isCrit){
+      // Kritik bilgisi yalnızca detaya saklanamaz: listelerde de açıkça göster.
+      return isCrit
+        ? '<span class="tag bad">kritik</span>'
+        : '<span class="tag neutral">kritik değil</span>';
+    }
+
+    function normalizeHI(hi){
+      const v = Number(hi||0);
+      if(HI_MAX===HI_MIN) return 0;
+      const z = (v - HI_MIN) / (HI_MAX - HI_MIN);
+      return Math.max(0, Math.min(1, z));
+    }
+
+    // Marker yok: renkli barın "kalan" kısmını karartıyoruz.
+    function hiBarHTML(hi){
+      const z = normalizeHI(hi);
+      const remainingPct = (1 - z) * 100;
+      return `
+        <div class="hiBarOuter" title="HI: ${esc(hi)}">
+          <div class="hiBarInner" style="width:${remainingPct}%"></div>
+        </div>
+      `;
+    }
+
+    // ------------------------------
+    // Data
+    // ------------------------------
+    async function loadAssets(){
+      const r = await fetch('/api/assets');
+      const j = await r.json();
+      ASSETS = (j.items||[]).map(a=>({
+        id: Number(a.id),
+        sebeke_unsuru: a.sebeke_unsuru || a.sebek_unsuru || '',
+        karar: a.karar || a.operasyon || 'Bakım',
+        grup: a.grup || '',
+        saidi: Number(a.saidi||0),
+        saifi: Number(a.saifi||0),
+        maliyet: Number(a.maliyet||0),
+        hi: Number(a.hi||0),
+        kritik: isTruthyCrit(a.kritik)
+      }));
+      const his = ASSETS.map(a=>a.hi);
+      HI_MIN = Math.min(...his);
+      HI_MAX = Math.max(...his);
+      qs('#pillTotal').textContent = `Toplam Varlık: ${ASSETS.length}`;
+      qs('#totalStat').textContent = `${ASSETS.length}`;
+
+      // Grup dropdown
+      const groups = Array.from(new Set(ASSETS.map(a=>a.grup).filter(Boolean))).sort();
+      const sel = qs('#fGroup');
+      sel.innerHTML = '<option value="">Tümü</option>' + groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+
+      renderList();
+    }
+
+    // ------------------------------
+    // Dashboard: scenario run + results
+    // ------------------------------
+    function renderPills(){
+      const bp = qs('#budgetPills');
+      bp.innerHTML = '';
+      BUDGETS.forEach(b=>{
+        const el = document.createElement('div');
+        el.className='selPill active';
+        el.dataset.value = String(b);
+        el.textContent = String(b);
+        el.addEventListener('click',()=>el.classList.toggle('active'));
+        bp.appendChild(el);
+      });
+
+      const cp = qs('#countPills');
+      cp.innerHTML = '';
+      COUNTS.forEach(c=>{
+        const el = document.createElement('div');
+        el.className='selPill active';
+        el.dataset.value = String(c);
+        el.textContent = String(c);
+        el.addEventListener('click',()=>el.classList.toggle('active'));
+        cp.appendChild(el);
+      });
+    }
+
+    function getSelectedPills(containerId){
+      return qsa(`#${containerId} .selPill.active`).map(x=>Number(x.dataset.value));
+    }
+
+    async function runScenarios(){
+      const budgets = getSelectedPills('budgetPills');
+      const counts = getSelectedPills('countPills');
+      if(!budgets.length || !counts.length){
+        qs('#results').innerHTML = '<div style="color:var(--muted)">Önce en az 1 bütçe ve 1 adet seç.</div>';
+        return;
+      }
+      qs('#results').innerHTML = '<div style="color:var(--muted)">Hesaplanıyor…</div>';
+      const r = await fetch('/api/optimize_batch',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({budgets, counts})
+      });
+      const j = await r.json();
+      if(!j.ok){
+        qs('#results').innerHTML = `<div style="color:var(--muted)">Hata: ${esc(j.error||'bilinmiyor')}</div>`;
+        return;
+      }
+      renderResults(j.scenarios||[]);
+    }
+
+    function renderResults(scenarios){
+      if(!scenarios.length){
+        qs('#results').innerHTML = '<div style="color:var(--muted)">Sonuç yok.</div>';
+        return;
+      }
+      // Her koşuda AHP_BY_ID güncellensin (en son sonuç gösterilsin)
+      AHP_BY_ID = new Map();
+
+      const html = scenarios.map(sc=>{
+        const sum = sc.summary||{};
+        const rows = (sc.selected||[]).map(a=>{
+          const id = a.id;
+          const krit = isTruthyCrit(a.kritik);
+          const ahp = a.ahp_skor ?? a.skor ?? a.ahp ?? '';
+          if(ahp !== '' && ahp !== null && ahp !== undefined){
+            AHP_BY_ID.set(Number(id), ahp);
+          }
+          return `
+            <tr>
+              <td>${esc(id)}</td>
+              <td>${esc(a.sebeke_unsuru||'')}</td>
+              <td>${esc(a.karar||'')}</td>
+              <td>${esc(a.grup||'')}</td>
+              <td>${esc(a.maliyet||0)}</td>
+              <td>${esc(a.hi||0)}</td>
+              <td>${criticalBadge(krit)}</td>
+              <td>${esc(ahp)}</td>
+              <td><span class="link" data-id="${esc(id)}">Detay</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div style="margin-top:14px">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+              <div style="font-weight:1000">${esc(sc.label)}</div>
+              <div style="color:var(--muted);font-size:12px">
+                Seçilen: ${esc(sum.selected_count??0)} · Toplam Maliyet: ${esc(sum.budget_used??0)} · Toplam AHP: ${esc(sum.objective??0)}
+              </div>
+            </div>
+            <div class="tableWrap" style="margin-top:8px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th><th>Şebeke Unsuru</th><th>Karar</th><th>Grup</th><th>Maliyet</th><th>HI</th><th>Kritik</th><th>AHP</th><th>Detay</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows || `<tr><td colspan="9" style="color:var(--muted)">Bu senaryoda seçilen varlık yok.</td></tr>`}
+                </tbody>
+              
+    </table>
+    <div id="pagination" style="
+        margin-top:16px;
+        display:flex;
+        gap:6px;
+        flex-wrap:wrap;
+        justify-content:center;">
+    </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      qs('#results').innerHTML = html;
+      // Detay linkleri
+      qsa('#results .link').forEach(el=>{
+        el.addEventListener('click',()=>openProfileById(Number(el.dataset.id)));
+      });
+    }
+
+    // ------------------------------
+    // List view
+    // ------------------------------
+    let sortDir = 'desc';
+    function currentFilters(){
+      return {
+        q: (qs('#fQuery').value||'').trim().toLowerCase(),
+        group: qs('#fGroup').value,
+        decision: qs('#fDecision').value,
+        critical: qs('#fCritical').value,
+        sortField: qs('#sortField').value,
+      }
+    }
+
+    function renderList(){
+      const f = currentFilters();
+      let items = ASSETS.slice();
+
+      if(f.q){
+        items = items.filter(a=>{
+          const hay = `${a.id} ${a.sebeke_unsuru} ${a.karar}`.toLowerCase();
+          return hay.includes(f.q);
+        });
+      }
+      if(f.group) items = items.filter(a=>a.grup===f.group);
+      if(f.decision) items = items.filter(a=>a.karar===f.decision);
+      if(f.critical!=='' ){
+        const want = f.critical==='1';
+        items = items.filter(a=>a.kritik===want);
+      }
+
+      const field = f.sortField;
+      items.sort((a,b)=>{
+        const av = Number(a[field] ?? 0);
+        const bv = Number(b[field] ?? 0);
+        return sortDir==='desc' ? (bv-av) : (av-bv);
+      });
+
+      qs('#listCount').textContent = `${items.length} kayıt`;
+
+      const start = (currentPage-1)*pageSize;
+      const end = start + pageSize;
+      const tbody = items.slice(start, end).map(a=>{
+        return `
+          <tr>
+            <td>${esc(a.id)}</td>
+            <td>${esc(a.sebeke_unsuru)}</td>
+            <td>${esc(a.karar)}</td>
+            <td>${esc(a.grup)}</td>
+            <td>${esc(a.maliyet)}</td>
+            <td>${esc(a.hi)}</td>
+            <td>${criticalBadge(a.kritik)}</td>
+            <td><span class="link" data-id="${esc(a.id)}">Detay</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPagination(items.length);
+      qs('#listBody').innerHTML = tbody || `<tr><td colspan="8" style="color:var(--muted)">Eşleşen kayıt yok.</td></tr>`;
+      qsa('#listBody .link').forEach(el=>{
+        el.addEventListener('click',()=>openProfileById(Number(el.dataset.id)));
+      });
+    }
+
+    
+    // ------------------------------
+    // Pagination
+    // ------------------------------
+    let currentPage = 1;
+    let pageSize = 50;
+
+    function renderPagination(total){
+      const pageCount = Math.ceil(total / pageSize);
+      let html = '';
+      for(let i=1;i<=pageCount;i++){
+        html += `<button class="btn ${i===currentPage?'primary':''}" data-p="${i}">${i}</button>`;
+      }
+      document.getElementById('pagination').innerHTML = html;
+      document.querySelectorAll('#pagination button').forEach(b=>{
+        b.onclick = ()=>{
+          currentPage = Number(b.dataset.p);
+          renderList();
+        }
+      });
+    }
+
+    // ------------------------------
+    // Profile view
+    // ------------------------------
+    function openProfileById(id){
+      const a = ASSETS.find(x=>x.id===id);
+      if(!a) return;
+      selectedAsset = a;
+      const ahpVal = AHP_BY_ID.has(Number(a.id)) ? AHP_BY_ID.get(Number(a.id)) : '—';
+
+      const krit = a.kritik ? '<span class="tag bad">kritik</span>' : '<span class="tag neutral">kritik değil</span>';
+      const z = normalizeHI(a.hi);
+
+      qs('#profileBox').innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+          <div>
+            <div style="font-weight:1000;font-size:18px">ID ${esc(a.id)}</div>
+            <div style="color:var(--muted);margin-top:2px">${esc(a.sebeke_unsuru)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            ${krit}
+            <span class="pill">AHP: <b id="profileAHP">${esc(ahpVal)}</b></span>
+          </div>
+        </div>
+
+        <div class="kv" style="margin-top:12px">
+          <div>Karar</div><b>${esc(a.karar)}</b>
+          <div>Grup</div><b>${esc(a.grup)}</b>
+          <div>Maliyet</div><b>${esc(a.maliyet)}</b>
+          <div>SAIDI</div><b>${esc(a.saidi)}</b>
+          <div>SAIFI</div><b>${esc(a.saifi)}</b>
+          <div>HI</div><b>${esc(a.hi)}</b>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div style="color:var(--muted);font-size:12px;font-weight:900">HI Skor Çubuğu</div>
+            <div style="color:var(--muted);font-size:12px">Normalize: ${(z*100).toFixed(1)}%</div>
+          </div>
+          <div style="margin-top:8px">
+            ${hiBarHTML(a.hi)}
+          </div>
+          <div style="color:var(--muted);font-size:12px;margin-top:8px">
+            Yeşil → düşük HI · Sarı/Turuncu → orta · Kırmızı → yüksek (dataset min-max)
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn" id="btnBackToList">Listeye geri</button>
+        </div>
+      `;
+
+      qs('#btnBackToList').addEventListener('click',()=>setView('list'));
+      setView('profile');
+    }
+
+    // Optimizasyondan gelen öğelerde AHP var, profile açarken göstermek için:
+    function setProfileAHP(id, ahp){
+      if(selectedAsset && selectedAsset.id===id){
+        const el = qs('#profileAHP');
+        if(el) el.textContent = String(ahp);
+        qs('#selAHP').textContent = String(ahp);
+      }
+    }
+
+    // ------------------------------
+    // Events
+    // ------------------------------
+    qsa('.btn.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+    qs('#btnReload').addEventListener('click', loadAssets);
+    qs('#btnRun').addEventListener('click', runScenarios);
+
+    ['#fQuery','#fGroup','#fDecision','#fCritical','#sortField'].forEach(id=>{
+      qs(id).addEventListener('input', renderList);
+      qs(id).addEventListener('change', renderList);
+    });
+
+    qs('#sortDesc').addEventListener('click',()=>{
+      sortDir='desc';
+      qs('#sortDesc').classList.add('active');
+      qs('#sortAsc').classList.remove('active');
+      renderList();
+    });
+    qs('#sortAsc').addEventListener('click',()=>{
+      sortDir='asc';
+      qs('#sortAsc').classList.add('active');
+      qs('#sortDesc').classList.remove('active');
+      renderList();
+    });
+
+    // İlk yükleme
+    renderPills();
+    loadAssets();
+  </script>
+</body>
+</html>
